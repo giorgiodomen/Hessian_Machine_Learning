@@ -67,9 +67,13 @@ def build_planar_repr(charges,xyzcoords,idx,molg,DM):
     i,j,k=idx
     angle_charges=[charges[i],charges[k],len(molg[i]),len(molg[k])]
     bonds_angle=[DM[i,j],DM[j,k],angle_cos(xyzcoords,(i,j,k))]  
+    molgj=set(molg[j]).difference((k,i))
     env_j=[]
-    for atom in set(molg[j]).difference((k,i)):
-        env_j=[charges[atom],DM[atom,j],angle_cos(xyzcoords,(i,j,atom)),angle_cos(xyzcoords,(k,j,atom))]
+    for atom in molgj:
+        env_j.append([charges[atom],DM[atom,j],angle_cos(xyzcoords,(i,j,atom)),\
+               angle_cos(xyzcoords,(k,j,atom))])
+    env_j=sort_trail_list(env_j,1*4)
+    
     molgk=set(molg[k]).difference([j])
     env_k=[]
     if charges[k]!=1:

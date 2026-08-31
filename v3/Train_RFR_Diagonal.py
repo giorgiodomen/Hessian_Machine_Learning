@@ -1,3 +1,5 @@
+#!/home/giorgio/miniconda3/envs/alchemy/bin/python
+
 import numpy as np
 import sys,os
 from argparse import ArgumentParser
@@ -55,12 +57,16 @@ def save_models(dataset,coord_types,save_to,n_jobs,n_est,max_depth):
                 for r in repres:
                     append_dict(Representations,ic_label,r)
         for ic_label in Representations:
-            x_train=np.array([x[0] for x in Representations[ic_label]]) 
-            y_train=np.array([x[1] for x in Representations[ic_label]]) 
-            rf = RandomForestRegressor(n_estimators=n_est,n_jobs=n_jobs,max_depth=max_depth)
-            rf.fit(x_train,y_train)
-            rf.n_jobs=1
-            Models[ic_label]=rf
+            try:
+                x_train=np.array([x[0] for x in Representations[ic_label]]) 
+                y_train=np.array([x[1] for x in Representations[ic_label]]) 
+                rf = RandomForestRegressor(n_estimators=n_est,n_jobs=n_jobs,max_depth=max_depth)
+                rf.fit(x_train,y_train)
+                rf.n_jobs=1
+                Models[ic_label]=rf
+            except:
+                for x in Representations[ic_label]:
+                    print(len(x[0]))
         if not save_to.endswith('/'):
             save_to+='/'
         try:os.mkdir(save_to)
@@ -84,5 +90,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     print(args.datasets,args.coord_types,args.save_to,args.n_jobs,\
           args.n_est,args.max_depth)
-    save_models(args.datasets,args.coord_types,args.save_to,args.n_jobs,\
+    coord_types=[int(x) for x in args.coord_types]
+    save_models(args.datasets,coord_types,args.save_to,args.n_jobs,\
                 args.n_est,args.max_depth)

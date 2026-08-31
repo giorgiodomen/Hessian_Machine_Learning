@@ -1,3 +1,5 @@
+#!/home/giorgio/miniconda3/envs/alchemy/bin/python
+
 from argparse import ArgumentParser
 import numpy as np
 import os,sys
