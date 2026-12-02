@@ -1,6 +1,6 @@
 
 from Repres_utils import bonds_to_graph,append_dict,build_i_idx,distmat,\
-                        build_charg_IC,dict_of_lists_merge,sort_trail_list
+            dict_of_lists_merge,sort_idx_diagonal,sort_idx_Nondiagonal
 from Repres_utils import CT_BOND,CT_ANGLE,CT_DIHEDRAL,CT_OUTOFPLANE,\
     CT_PLANAR_ANGLE,CT_STRING,ICLabel2ModelPath,ICLabel2ModelPath_ND
 from  itertools import combinations
@@ -26,39 +26,6 @@ from functools import partial
 DIAGONAL=0
 NON_DIAGONAL=1
 
-def sort_idx_diagonal(idx,coord_type,charges,molg):
-    if coord_type==CT_BOND:
-        i,j=idx
-        criteria=[[charges[i],len(molg[i]),*sort_trail_list([charges[x] for x in molg[i]]),i],\
-        [charges[j],len(molg[j]),*sort_trail_list([charges[x] for x in molg[j]]),j]]
-        criteria.sort(reverse=True)
-        return criteria[0][-1],criteria[1][-1]
-    elif coord_type==CT_ANGLE or coord_type==CT_PLANAR_ANGLE:
-        i,j,k=idx
-        criteria=[[charges[i],len(molg[i]),*sort_trail_list([charges[x] for x in molg[i]]),i],\
-        [charges[k],len(molg[k]),*sort_trail_list([charges[x] for x in molg[k]]),k]] 
-        criteria.sort(reverse=True)
-        return criteria[0][-1],j,criteria[1][-1]
-    if coord_type==CT_DIHEDRAL:
-        i,j,k,l=idx
-        criteria=[[charges[i],charges[j],len(molg[j]),len(molg[i]),\
-            *sort_trail_list([charges[x] for x in molg[i]]),i,j],\
-            [charges[l],charges[k],len(molg[k]),len(molg[l]),\
-            *sort_trail_list([charges[x] for x in molg[l]]),l,k]] 
-        criteria.sort(reverse=True)
-        return criteria[0][-2],criteria[0][-1],criteria[1][-1],criteria[1][-2]
-    
-def sort_idx_Nondiagonal(idx,key,charges,molg):
-    if key=="AAV":
-        i,j,k,l=idx
-        ang_ij,ang_kl=[[charges[i],i],[charges[j],j]],[[charges[k],k],[charges[l],l]]
-        ang_ij.sort(reverse=True)
-        ang_kl.sort(reverse=True)
-        ang12_s=[ang_ij,ang_kl]
-        ang12_s.sort(reverse=True,key= lambda x:(x[0][0],x[1][0]))
-        a1,a2=ang12_s[0][0][1],ang12_s[0][1][1]
-        a3,a4=ang12_s[1][0][1],ang12_s[1][1][1]
-        return a1,a2,a3,a4
     
 
 def multi_process_repr(charges,xyzcoords,coord_types,idxs,molg,i_idxs,diagonal,num_processes = 4):
@@ -445,6 +412,8 @@ def make_Hess(charges,xyzcoords,coord_types,idxs,bonds,verbose=True,\
     if path_models[-1]!='/':path_models+='/'
     mol_d={}
     molg=bonds_to_graph(bonds)
+    #print(bonds)
+    #print(molg)
     i_idxs=build_i_idx(idxs)
     t0=time()
     N_ICs=len(idxs)

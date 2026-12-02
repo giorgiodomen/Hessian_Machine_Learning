@@ -87,8 +87,9 @@ def angle_bond_vertex_repr(charges,xyzcoords,idx,molg,DM):
     env_i,env_j,env_k,env_b=[],[],[],[]
     if len(molgj)==1: #not exec for planars
         j_n=molgj.pop()
-        env_j=[charges[j_n],len(molg[j_n]),DM[j_n,j],angle_cos(xyzcoords,(j_n,j,b)), \
-            dihedral_cos(xyzcoords,(j_n,b,j,i))]
+        env_j.append([charges[j_n],len(molg[j_n]),DM[j_n,j],angle_cos(xyzcoords,(j_n,j,b)), \
+            dihedral_cos(xyzcoords,(j_n,b,j,i))])
+    env_j=sort_trail_list_of_lists(env_j,1*4) 
     if charges[b]!=1:
         for atom in molgb:
             env_b.append([charges[atom],DM[atom,b],\
@@ -155,10 +156,12 @@ def angle_angle_adj_repr(charges,xyzcoords,idx,molg,DM):
         for atom in molgi:
             env_i.append([charges[atom],DM[atom,i],angle_cos(xyzcoords,(atom,i,j)),\
                 dihedral_cos(xyzcoords,(atom,i,j,k))] )
-        env_i=sort_trail_list_of_lists(env_i,3*4)    
+        env_i=sort_trail_list_of_lists(env_i,1*4)    
     for atom in molgj:
-        env_j=[charges[atom],DM[atom,j],angle_cos(xyzcoords,(atom,j,k)),\
-                dihedral_cos(xyzcoords,(atom,j,k,l))]  
+        env_j.append([charges[atom],DM[atom,j],angle_cos(xyzcoords,(atom,j,k)),\
+                dihedral_cos(xyzcoords,(atom,j,k,l))] )
+    env_j=sort_trail_list_of_lists(env_j,2*4)    
+
     for atom in molgk:
         env_k.append([charges[atom],DM[atom,k],\
             angle_cos(xyzcoords,(atom,k,j)), dihedral_cos(xyzcoords,(atom,k,j,i))] )

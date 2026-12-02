@@ -9,6 +9,7 @@ from Constants import ang2bohr
 from Charge2Symbol import charge
 from geometric.internal import PrimitiveInternalCoordinates
 from geometric_utils import categorize_coordinates
+from Repres_utils import CT_BOND
 from geometric.molecule import Molecule as gtMolecule
 
 def hess_2_ic(calc):
@@ -18,12 +19,16 @@ def hess_2_ic(calc):
         GT_mol=gtMolecule()
         GT_mol.Data['elem'],GT_mol.Data['xyzs'],GT_mol.Data['comms']=elements,[xyz],['']
         GT_mol.build_topology(force_bonds=True)
-        bonds=np.array(GT_mol.bonds,dtype=(int,int))
+        #bonds=np.array(GT_mol.bonds,dtype=(int,int))
         PICs=PrimitiveInternalCoordinates(GT_mol,True)
         h_ic=PICs.calcHess(xyz_b, g.flatten(), H)
         g_ic = PICs.calcGrad(xyz_b, g.flatten())
-        idxs,q,coord_types,Ncoords= categorize_coordinates(PICs,xyz_b)
-        return [name,atcharges,xyz_b,bonds,np.array(coord_types),idxs,q,g_ic,h_ic]
+        idxs,coord_types,Ncoords= categorize_coordinates(PICs,xyz_b)
+        g_ic,h_ic=g_ic[:Ncoords],h_ic[:Ncoords,:Ncoords]
+        coord_types=np.array(coord_types)
+        bonds=np.array(idxs, dtype=object)[np.where(coord_types==CT_BOND)[0]]
+        bonds=list(bonds)
+        return [name,atcharges,xyz_b,bonds,coord_types,idxs,g_ic,h_ic]
 
 def file_2_ic(fp,IC_data):
     """ fp: (str) full path to file.

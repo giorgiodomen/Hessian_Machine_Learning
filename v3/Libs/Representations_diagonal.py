@@ -86,7 +86,7 @@ def build_planar_repr(charges,xyzcoords,idx,molg,DM):
     if charges[i]!=1:
         for atom in molgi:
                 env_i.append([charges[atom],DM[atom,i],angle_cos(xyzcoords,(j,i,atom)),\
-                            dihedral_cos(xyzcoords, (k,j,i,atom))] )
+                            dihedral_cos(xyzcoords, (k,j,i,atom))])
     env_i=sort_trail_list(env_i,3*4)
     return array([*angle_charges,*bonds_angle,*env_j,*env_i,*env_k])
 

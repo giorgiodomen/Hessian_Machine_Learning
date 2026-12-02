@@ -1,6 +1,6 @@
 #!/home/giorgio/miniconda3/envs/alchemy/bin/python
 
-from numpy import save as np_save,array
+from numpy import save as np_save,array,where,vstack
 from scipy import sparse
 import sys,os
 from argparse import ArgumentParser
@@ -31,11 +31,16 @@ def predict_hess(xyz_file,grad_file_path,saved_models,n_jobs,output,timing_reps=
         print('mol loaded')
         bonds=array(GT_mol.bonds,dtype=(int,int))
         PICs=PrimitiveInternalCoordinates(GT_mol,True)
+      #  print(PICs.Internals)
         print(len(PICs.Internals),'PICs generated')
+        print(GT_mol.bonds)
         charges=[sym2charge(a) for a in GT_mol.elem]
         xyz=GT_mol.xyzs[0]*ang2bohr
         g_ic=parse_xtb_g_ic(PICs,xyz, grad_file_path)
         idxs,coord_types,Ncoords= categorize_coordinates(PICs)
+        bonds_fromIC=array([idxs[i] for i in where(array(coord_types)==0)[0]],dtype=(int,int))
+        bonds_joined=vstack([bonds,bonds_fromIC])
+        bonds=bonds_joined
         if g_ic is not None: g_ic=g_ic[:Ncoords]
         Bmat=sparse.csc_matrix(PICs.wilsonB(xyz)[:Ncoords,:])
         

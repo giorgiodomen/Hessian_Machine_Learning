@@ -7,8 +7,14 @@ CT_ANGLE=1
 CT_DIHEDRAL=2
 CT_OUTOFPLANE=3
 CT_PLANAR_ANGLE=4
+CT_LINEAR_ANGLE=5
+CT_TRANSLATION=6
+
+DEBUG=False
+
 CT_STRING={CT_BOND:"BOND",CT_ANGLE:"ANGLE",CT_DIHEDRAL:"DIHEDRAL",
-           CT_OUTOFPLANE:"OUTOFPLANE",CT_PLANAR_ANGLE:"PLANAR_ANGLE"}
+           CT_OUTOFPLANE:"OUTOFPLANE",CT_PLANAR_ANGLE:"PLANAR_ANGLE",\
+           CT_PLANAR_ANGLE:"PLANAR_ANGLE",CT_TRANSLATION:"TRANSLATION"}
 
 
 def sort_trail_list(a_list,fix_len=4):
@@ -27,6 +33,41 @@ def sort_trail_list_of_lists(a_list,fix_len=4):
         a_list.append(0)
     return a_list
 
+def sort_idx_diagonal(idx,coord_type,charges,molg):
+    if coord_type==CT_BOND:
+        i,j=idx
+        if DEBUG: print((i,j),molg)
+        criteria=[[charges[i],len(molg[i]),*sort_trail_list([charges[x] for x in molg[i]]),i],\
+        [charges[j],len(molg[j]),*sort_trail_list([charges[x] for x in molg[j]]),j]]
+        criteria.sort(reverse=True)
+        return criteria[0][-1],criteria[1][-1]
+    elif coord_type==CT_ANGLE or coord_type==CT_PLANAR_ANGLE:
+        i,j,k=idx
+        criteria=[[charges[i],len(molg[i]),*sort_trail_list([charges[x] for x in molg[i]]),i],\
+        [charges[k],len(molg[k]),*sort_trail_list([charges[x] for x in molg[k]]),k]] 
+        criteria.sort(reverse=True)
+        return criteria[0][-1],j,criteria[1][-1]
+    if coord_type==CT_DIHEDRAL:
+        i,j,k,l=idx
+        criteria=[[charges[i],charges[j],len(molg[j]),len(molg[i]),\
+            *sort_trail_list([charges[x] for x in molg[i]]),i,j],\
+            [charges[l],charges[k],len(molg[k]),len(molg[l]),\
+            *sort_trail_list([charges[x] for x in molg[l]]),l,k]] 
+        criteria.sort(reverse=True)
+        return criteria[0][-2],criteria[0][-1],criteria[1][-1],criteria[1][-2]
+    
+def sort_idx_Nondiagonal(idx,key,charges,molg):
+    if key=="AAV":
+        i,j,k,l=idx
+        ang_ij,ang_kl=[[charges[i],i],[charges[j],j]],[[charges[k],k],[charges[l],l]]
+        ang_ij.sort(reverse=True)
+        ang_kl.sort(reverse=True)
+        ang12_s=[ang_ij,ang_kl]
+        ang12_s.sort(reverse=True,key= lambda x:(x[0][0],x[1][0]))
+        a1,a2=ang12_s[0][0][1],ang12_s[0][1][1]
+        a3,a4=ang12_s[1][0][1],ang12_s[1][1][1]
+        return a1,a2,a3,a4
+       
 def dict_of_lists_merge(x, y):
     z = {}
     overlapping_keys = x.keys() & y.keys()
@@ -215,6 +256,9 @@ def append_dict(dictionary,key,value):
 def build_i_idx(idxs):
     i_idxs={}
     for n_e,idx_e in enumerate(idxs):
-        i_idxs[idx_e]=n_e
-        i_idxs[idx_e[::-1]]=n_e
+        try :
+            i_idxs[idx_e]=n_e
+            i_idxs[idx_e[::-1]]=n_e
+        except:
+            print(n_e,idx_e)
     return i_idxs

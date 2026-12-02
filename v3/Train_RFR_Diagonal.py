@@ -29,7 +29,7 @@ def make_diag_repr(data,coordinate_type):
     """Returns a list of dictionaries, one per molecule"""
     representations=[]
     for calc in data:
-        name,charges,xyz,bonds,coord_types,idxs,q,g_ic,h_ic=calc  # HERE XYZ IS IN A0
+        name,charges,xyz,bonds,coord_types,idxs,g_ic,h_ic=calc  # HERE XYZ IS IN A0
         molg=bonds_to_graph(bonds)
         sset_coords=np.where(coord_types==coordinate_type)[0]
         rd=repr_Diagonal(sset_coords,charges,xyz,coord_types,idxs,molg) 
@@ -85,8 +85,8 @@ if __name__ == "__main__":
                         help='where to save the models')
     parser.add_argument("-j","--n_jobs", type=int, default=3,\
                         help='Number Jobs for a parallel training')
-    parser.add_argument("-e","--n_est", default=30,help='Random forest number estimators')
-    parser.add_argument("-d","--max_depth", default=30,help='Random forest max_depth')
+    parser.add_argument("-e","--n_est", default=10,help='Random forest number estimators')
+    parser.add_argument("-d","--max_depth", default=8,help='Random forest max_depth')
     args = parser.parse_args()
     print(args.datasets,args.coord_types,args.save_to,args.n_jobs,\
           args.n_est,args.max_depth)

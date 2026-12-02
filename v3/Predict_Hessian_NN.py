@@ -33,7 +33,6 @@ def predict_hess(xyz_file,grad_file_path,saved_models,n_jobs,output,\
         idxs,coord_types,Ncoords= categorize_coordinates(PICs)
         if g_ic is not None: g_ic=g_ic[:Ncoords]
         Bmat=sparse.csc_matrix(PICs.wilsonB(xyz)[:Ncoords,:])
-
         
         t1=time.time()
         print("starting Make Hess function")

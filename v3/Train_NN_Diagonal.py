@@ -35,7 +35,7 @@ def make_diag_repr(data,coordinate_type):
     """Returns a list of dictionaries, one per molecule"""
     representations=[]
     for calc in data:
-        name,charges,xyz,bonds,coord_types,idxs,q,g_ic,h_ic=calc  # HERE XYZ IS IN A0
+        name,charges,xyz,bonds,coord_types,idxs,g_ic,h_ic=calc  # HERE XYZ IS IN A0
         molg=bonds_to_graph(bonds)
         sset_coords=np.where(coord_types==coordinate_type)[0]
         rd=repr_Diagonal(sset_coords,charges,xyz,coord_types,idxs,molg) 
